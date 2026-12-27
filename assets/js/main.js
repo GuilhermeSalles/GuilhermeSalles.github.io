@@ -156,10 +156,15 @@
     // Cabe na área livre: no computador a cena fica ao lado do texto, no
     // celular fica entre o título e a legenda (330 de altura ocupada).
     const wide = window.innerWidth >= 1000;
+    const phone = window.innerWidth < 760;
     const freeH = window.innerHeight - (wide ? 110 : 330);
+    // No celular a planta já encolhe em layout(); encolher muito aqui
+    // deixaria as etiquetas pequenas demais para ler.
     const fit = wide
       ? clamp(Math.min(freeH / 690, scene.clientWidth / 1000), 0.5, 1.1)
-      : (window.innerWidth < 760 ? 0.95 : 1) * clamp(freeH / 560, 0.4, 1);
+      : phone
+        ? 0.92 * clamp(freeH / 300, 0.78, 1)
+        : clamp(freeH / 560, 0.4, 1);
     world.style.setProperty("--rx", `${lerp(66, 54, t)}deg`);
     world.style.setProperty("--rz", `${lerp(-48, -20, t)}deg`);
     world.style.setProperty("--zoom", lerp(0.84, 0.98, t) * fit);

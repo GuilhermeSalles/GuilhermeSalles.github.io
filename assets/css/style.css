@@ -399,6 +399,7 @@ dt {
 }
 dd {
   color: var(--text-2);
+  overflow-wrap: anywhere;
 }
 .rows dd a {
   display: inline-block;
@@ -1047,6 +1048,20 @@ footer p {
   }
   .hero .btn {
     flex: 1 1 auto;
+  }
+}
+
+/* celular de tela baixa: título e etapa menores para a maquete caber */
+@media (max-width: 760px) and (max-height: 600px) {
+  .animate h2 {
+    top: calc(var(--header) + 12px);
+    font-size: 1.5rem;
+  }
+  .animate .model-steps li {
+    min-height: 0;
+    bottom: 12px;
+    font-size: var(--t-sm);
+    line-height: 1.45;
   }
 }
 
