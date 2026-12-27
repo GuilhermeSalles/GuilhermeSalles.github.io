@@ -9,7 +9,7 @@
      O HTML é a versão em português. data-en guarda o texto em inglês e
      data-en-<atributo> guarda atributos (aria-label, alt, content).
      ?lang=en abre direto em inglês, para mandar o link a quem é de fora. */
-  const ATTRS = ["aria-label", "alt", "content"];
+  const ATTRS = ["aria-label", "alt", "content", "lang"];
 
   const setLang = (lang) => {
     const en = lang === "en";

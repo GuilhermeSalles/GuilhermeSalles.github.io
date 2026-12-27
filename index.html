@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+        content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
     <title data-en="Guilherme Baltazar, Java backend developer">Guilherme Baltazar, desenvolvedor backend Java</title>
     <meta name="description"
         content="Desenvolvedor backend Java em Campinas, SP. Responsável por sistemas da Secretaria da Economia de Goiás, da arquitetura à produção."
@@ -27,6 +27,7 @@
     <meta name="twitter:card" content="summary_large_image">
 
     <link rel="icon" href="assets/img/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="assets/img/icon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,8 +56,8 @@
 
     <header class="site-header">
         <nav class="wrap" aria-label="Principal" data-en-aria-label="Main">
-            <a href="#hero" class="logo" aria-label="Guilherme Baltazar, início"
-                data-en-aria-label="Guilherme Baltazar, home">GB</a>
+            <a href="#hero" class="logo" aria-label="GB, Guilherme Baltazar, início"
+                data-en-aria-label="GB, Guilherme Baltazar, home">GB</a>
             <ul class="nav-links">
                 <li><a href="#work" data-en="Current work">Trabalho atual</a></li>
                 <li><a href="#system" data-en="How I work">Como trabalho</a></li>
@@ -64,7 +65,7 @@
                 <li><a href="#timeline" data-en="Career">Carreira</a></li>
             </ul>
             <button type="button" class="lang" id="lang-toggle" aria-label="Read this site in English" lang="en"
-                data-en-aria-label="Ler o site em português" data-en="Português">English</button>
+                data-en-lang="pt-BR" data-en-aria-label="Ler o site em português" data-en="Português">English</button>
             <a href="#contact" class="btn btn-small" data-en="Contact me">Fale comigo</a>
             <button type="button" class="menu-open" id="menu-open" aria-label="Abrir menu" aria-haspopup="dialog"
                 data-en-aria-label="Open menu">
@@ -119,12 +120,12 @@
         <section id="work" class="section">
             <div class="wrap split">
                 <div class="split-head">
-                    <h2 data-en="I answer for Goiás state government systems">Respondo por sistemas do Governo de
+                    <h2 data-en="My work today, for the Goiás state government">Meu trabalho hoje, para o Governo de
                         Goiás</h2>
-                    <p data-en="Through Cast Group, I provide services to the Goiás Technology Superintendence, for the State Department of Economy. These systems deal with public debt, where a failure nobody notices becomes a loss for the state. My job is to keep that from happening.">
+                    <p data-en="Through Cast Group, I provide services to the Goiás Technology Superintendence, for the State Department of Economy. These systems deal with debts owed to the state, where a failure nobody notices becomes a loss for everyone. My job is to keep that from happening.">
                         Pela Cast Group, presto serviço para a Superintendência de Tecnologia de Goiás, atendendo a
-                        Secretaria da Economia. São sistemas que lidam com dívida pública, onde uma falha que ninguém
-                        percebe vira prejuízo para o estado. Meu trabalho é não deixar isso acontecer.</p>
+                        Secretaria da Economia. São sistemas que tratam de dívidas com o estado, onde uma falha que
+                        ninguém percebe vira prejuízo para todos. Meu trabalho é não deixar isso acontecer.</p>
                     <p class="note" data-en="Mid-level Java Developer at Cast Group, since December 2024">Desenvolvedor
                         Java Pleno na Cast Group, desde dezembro de 2024</p>
                 </div>
@@ -164,26 +165,10 @@
                     <h3 class="how" data-en="How I look after them">Como cuido deles</h3>
                     <dl class="rows">
                         <div>
-                            <dt data-en="Requirements">Requisitos</dt>
-                            <dd data-en="I join client meetings and point out, in the requirement, what could be better before it becomes code.">
-                                Participo das reuniões com o cliente e aponto, no requisito, o que dá para melhorar antes
-                                de virar código.</dd>
-                        </div>
-                        <div>
                             <dt data-en="Performance">Desempenho</dt>
                             <dd data-en="I work with very large volumes of data, so I count queries, save in chunks and load only what I will use.">
                                 Trabalho com massas de dados muito grandes, então conto as consultas, gravo em blocos e
                                 carrego só o que vou usar.</dd>
-                        </div>
-                        <div>
-                            <dt data-en="Production">Produção</dt>
-                            <dd data-en="I follow the system in Kibana and deal with bottlenecks before they become incidents.">
-                                Acompanho o sistema pelo Kibana e trato os gargalos antes que virem incidente.</dd>
-                        </div>
-                        <div>
-                            <dt data-en="Tests and data">Testes e dados</dt>
-                            <dd data-en="I write unit tests and audit the system against data leaks.">Escrevo testes
-                                unitários e audito o sistema contra vazamento de dados.</dd>
                         </div>
                         <div>
                             <dt data-en="Integrations">Integrações</dt>
@@ -376,9 +361,10 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                     </div>
                     <div>
                         <h3 data-en="I understand the client's problem">Entendo a dor do cliente</h3>
-                        <p data-en="I like to hear what gets in the way of their day and explain things without jargon. When I see that a requirement could be better, I say so, so the system starts well structured and can grow.">
-                            Gosto de ouvir o que atrapalha o dia dele e de explicar sem complicar. Quando vejo que um
-                            requisito pode melhorar, eu falo, para o sistema já nascer bem estruturado e poder crescer.</p>
+                        <p data-en="I join client meetings, find out what gets in their way and explain things without jargon. When I see that a requirement could be better, I say so before it becomes code, so the system starts well structured and can grow.">
+                            Participo das reuniões, procuro entender o que atrapalha o dia dele e explico sem complicar.
+                            Quando vejo que um requisito pode melhorar, eu falo antes de virar código, para o sistema já
+                            nascer bem estruturado e poder crescer.</p>
                     </div>
                     <div>
                         <h3 data-en="I go all the way to the screen">Vou até a tela</h3>
@@ -396,13 +382,15 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
 
                 <article class="feature">
                     <div>
+                        <img src="assets/img/kafka-600.webp" width="600" height="400" loading="lazy" decoding="async"
+                            alt="Tela do projeto com as mensagens do Kafka e o formulário de nova venda"
+                            data-en-alt="Project screen with the Kafka messages and the new sale form">
                         <h3 data-en="Kafka microservices">Microsserviços com Kafka</h3>
                         <p data-en="A sales service and a stock service that only talk through events. If stock goes down, sales keep coming in and nothing is lost. Web and mobile each have their own BFF, a backend made for that screen.">
                             Um serviço de vendas e um de estoque que só conversam por eventos. Se o estoque cai, as
                             vendas continuam entrando e nada se perde. Web e celular têm cada um o seu BFF, um backend
                             feito para aquela tela.</p>
-                        <p data-en="It is a study project I built with AI, and I can explain every decision in it.">É um
-                            projeto de estudo que fiz com IA e sei explicar cada decisão.</p>
+                        <p data-en="It is a study project I built with AI.">É um projeto de estudo que fiz com IA.</p>
                         <p class="tech">Java 21, Spring Boot, Apache Kafka, Docker</p>
                         <p class="links"><a href="https://github.com/GuilhermeSalles/MS-Pratice"
                                 data-en="Code on GitHub">Código no GitHub</a></p>
@@ -427,23 +415,9 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
 
                 <div class="gallery">
                     <article class="wide">
-                        <img src="assets/img/cookieland-1200.webp"
-                            srcset="assets/img/cookieland-640.webp 640w, assets/img/cookieland-1200.webp 1200w"
-                            sizes="(max-width: 760px) 92vw, 660px" width="1200" height="750" loading="lazy"
-                            decoding="async" alt="Página inicial da Cookieland"
-                            data-en-alt="Cookieland home page">
-                        <h3>Cookieland</h3>
-                        <p data-en="Website, orders and admin panel for a cookie shop in Craigavon, Northern Ireland. The owners manage products, prices and orders on their own.">
-                            Site, pedidos e painel de gestão de uma loja de cookies em Craigavon, na Irlanda do Norte. A
-                            própria equipe cuida de produtos, preços e encomendas.</p>
-                        <p class="tech">PHP, MySQL, JavaScript</p>
-                        <p class="links"><a href="https://cookieland.uk/" data-en="Visit the site">Visitar o site</a>
-                        </p>
-                    </article>
-                    <article class="wide-rest">
                         <img src="assets/img/ecommerce-1200.webp"
                             srcset="assets/img/ecommerce-640.webp 640w, assets/img/ecommerce-1200.webp 1200w"
-                            sizes="(max-width: 760px) 92vw, 460px" width="1200" height="750" loading="lazy"
+                            sizes="(max-width: 760px) 92vw, 660px" width="1200" height="750" loading="lazy"
                             decoding="async" alt="Tela de gestão de pedidos do e-commerce, com lista de pedidos e status"
                             data-en-alt="Order management screen of the store, listing orders and their status">
                         <h3 data-en="Java online store">E-commerce em Java</h3>
@@ -456,35 +430,36 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                                 data-en="LinkedIn post">Post no LinkedIn</a>
                         </p>
                     </article>
-                    <article>
-                        <img src="assets/img/calhas-640.webp"
-                            srcset="assets/img/calhas-640.webp 640w, assets/img/calhas-1200.webp 1200w"
-                            sizes="(max-width: 760px) 92vw, 360px" width="1200" height="750" loading="lazy"
-                            decoding="async" alt="Página inicial da Calhas Taquaral"
-                            data-en-alt="Calhas Taquaral home page">
-                        <h3>Calhas Taquaral</h3>
-                        <p data-en="Website for a company that makes and installs gutters and steel roofing.">Site de uma
-                            empresa que fabrica e instala calhas e telhas de aço.</p>
-                        <p class="tech">PHP, SCSS, JavaScript</p>
-                        <p class="links"><a href="https://www.calhastaquaral.com.br/" data-en="Visit the site">Visitar o
-                                site</a>
-                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7265083350241923072/"
+                    <article class="wide-rest">
+                        <img src="assets/img/dslist-1200.webp"
+                            srcset="assets/img/dslist-640.webp 640w, assets/img/dslist-1200.webp 1200w"
+                            sizes="(max-width: 760px) 92vw, 460px" width="1200" height="750" loading="lazy"
+                            decoding="async" alt="Tela do DSList com a lista de jogos"
+                            data-en-alt="DSList screen showing the game list">
+                        <h3>DSList</h3>
+                        <p data-en="Game lists you reorder by dragging. A Java API with a React screen.">Listas de jogos que
+                            você reordena arrastando. API em Java com tela em React.</p>
+                        <p class="tech">Java, Spring Boot, PostgreSQL, React</p>
+                        <p class="links"><a href="https://github.com/GuilhermeSalles/DSList" data-en="API code">Código da
+                                API</a>
+                            <a href="https://github.com/GuilhermeSalles/DS-List-Front" data-en="Screen code">Código da
+                                tela</a>
+                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7266118302643408897/"
                                 data-en="LinkedIn post">Post no LinkedIn</a>
                         </p>
                     </article>
                     <article>
-                        <img src="assets/img/bewear-640.webp"
-                            srcset="assets/img/bewear-640.webp 640w, assets/img/bewear-1200.webp 1200w"
+                        <img src="assets/img/cookieland-1200.webp"
+                            srcset="assets/img/cookieland-640.webp 640w, assets/img/cookieland-1200.webp 1200w"
                             sizes="(max-width: 760px) 92vw, 360px" width="1200" height="750" loading="lazy"
-                            decoding="async" alt="Página inicial da loja Bewear" data-en-alt="Bewear store home page">
-                        <h3>Bewear</h3>
-                        <p data-en="Bootcamp clothing store with login, cart, checkout and order history.">Loja de roupas
-                            feita em bootcamp, com login, carrinho, checkout e histórico de pedidos.</p>
-                        <p class="tech">Next.js, TypeScript, Drizzle</p>
-                        <p class="links"><a href="https://bewear-bootcamp-indol.vercel.app/"
-                                data-en="Visit the site">Visitar o site</a>
-                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7361797807093035009/"
-                                data-en="LinkedIn post">Post no LinkedIn</a>
+                            decoding="async" alt="Página inicial da Cookieland"
+                            data-en-alt="Cookieland home page">
+                        <h3>Cookieland</h3>
+                        <p data-en="Website, orders and admin panel for a cookie shop in Craigavon, Northern Ireland. The owners manage products, prices and orders on their own.">
+                            Site, pedidos e painel de gestão de uma loja de cookies em Craigavon, na Irlanda do Norte. A
+                            própria equipe cuida de produtos, preços e encomendas.</p>
+                        <p class="tech">PHP, MySQL, JavaScript</p>
+                        <p class="links"><a href="https://cookieland.uk/" data-en="Visit the site">Visitar o site</a>
                         </p>
                     </article>
                     <article>
@@ -503,6 +478,21 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                                 data-en="LinkedIn post">Post no LinkedIn</a>
                         </p>
                     </article>
+                    <article>
+                        <img src="assets/img/bewear-640.webp"
+                            srcset="assets/img/bewear-640.webp 640w, assets/img/bewear-1200.webp 1200w"
+                            sizes="(max-width: 760px) 92vw, 360px" width="1200" height="750" loading="lazy"
+                            decoding="async" alt="Página inicial da loja Bewear" data-en-alt="Bewear store home page">
+                        <h3>Bewear</h3>
+                        <p data-en="Bootcamp clothing store with login, cart, checkout and order history.">Loja de roupas
+                            feita em bootcamp, com login, carrinho, checkout e histórico de pedidos.</p>
+                        <p class="tech">Next.js, TypeScript, Drizzle</p>
+                        <p class="links"><a href="https://bewear-bootcamp-indol.vercel.app/"
+                                data-en="Visit the site">Visitar o site</a>
+                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7361797807093035009/"
+                                data-en="LinkedIn post">Post no LinkedIn</a>
+                        </p>
+                    </article>
                 </div>
 
                 <h3 class="more-title" data-en="More projects">Outros projetos</h3>
@@ -515,17 +505,6 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                         <span class="links"><a href="https://github.com/GuilhermeSalles/MS-JAVA"
                                 aria-label="GitHub: folha de pagamento em microsserviços"
                                 data-en-aria-label="GitHub: payroll microservices">GitHub</a></span>
-                    </li>
-                    <li>
-                        <b>DSList</b>
-                        <span data-en="Game lists you reorder by dragging. Java API with a React screen.">Listas de jogos que
-                            você reordena arrastando. API em Java com tela em React.</span>
-                        <span class="links"><a href="https://github.com/GuilhermeSalles/DSList"
-                                aria-label="GitHub: API do DSList" data-en-aria-label="GitHub: DSList API">API</a>
-                            <a href="https://github.com/GuilhermeSalles/DS-List-Front" aria-label="GitHub: tela do DSList"
-                                data-en-aria-label="GitHub: DSList screen" data-en="Screen">Tela</a>
-                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7266118302643408897/"
-                                aria-label="LinkedIn: DSList">LinkedIn</a></span>
                     </li>
                     <li>
                         <b data-en="Spring Batch tuning">Otimização com Spring Batch</b>
@@ -546,6 +525,16 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                             <a href="https://www.linkedin.com/feed/update/urn:li:activity:7267951969430876160/"
                                 aria-label="LinkedIn: agenda de lives"
                                 data-en-aria-label="LinkedIn: livestream schedule">LinkedIn</a></span>
+                    </li>
+                    <li>
+                        <b>Calhas Taquaral</b>
+                        <span data-en="Website for a company that makes and installs gutters and steel roofing. PHP, JavaScript.">Site
+                            de uma empresa que fabrica e instala calhas e telhas de aço. PHP, JavaScript.</span>
+                        <span class="links"><a href="https://www.calhastaquaral.com.br/"
+                                aria-label="Ver site: Calhas Taquaral" data-en-aria-label="See site: Calhas Taquaral"
+                                data-en="See site">Ver site</a>
+                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7265083350241923072/"
+                                aria-label="LinkedIn: Calhas Taquaral">LinkedIn</a></span>
                     </li>
                     <li>
                         <b>Big Pizza</b>

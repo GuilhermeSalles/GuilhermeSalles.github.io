@@ -50,7 +50,7 @@
 
   --gutter: clamp(20px, 4vw, 48px);
   --page: 1200px;
-  --section: clamp(72px, 9vw, 120px);
+  --section: clamp(64px, 9vw, 120px);
   --header: 68px;
 
   --r-control: 8px;
@@ -845,11 +845,13 @@ dd {
 .gallery .wide-rest {
   grid-column: span 5;
 }
+.feature img,
 .gallery img {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--r-media);
 }
+.feature h3,
 .gallery h3 {
   margin-top: 20px;
 }
@@ -974,7 +976,7 @@ footer p {
 
 @media (max-width: 760px) {
   .animate {
-    height: 420vh;
+    height: 330vh;
   }
   .block i:nth-child(1)::after {
     border-width: 0 3px 3px 0;
@@ -1018,13 +1020,30 @@ footer p {
   }
   .gallery {
     grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-    margin-top: 56px;
+    gap: 40px;
+    margin-top: 48px;
   }
   .gallery article,
   .gallery .wide,
   .gallery .wide-rest {
     grid-column: 1 / -1;
+  }
+  /* os três últimos viram linhas: imagem pequena ao lado do texto */
+  .gallery article:nth-child(n + 3) {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    column-gap: 16px;
+    align-content: start;
+  }
+  .gallery article:nth-child(n + 3) img {
+    grid-row: 1 / span 4;
+    margin-top: 4px;
+  }
+  .gallery article:nth-child(n + 3) h3 {
+    margin-top: 0;
+  }
+  .gallery article:nth-child(n + 3) p {
+    grid-column: 2;
   }
   .hero .btn {
     flex: 1 1 auto;
