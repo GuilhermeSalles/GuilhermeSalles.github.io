@@ -183,43 +183,64 @@
 
   // GSAP vem de CDN com versão fixa e hash. Se não carregar, fica a maquete
   // pronta com as etapas em lista, que é o padrão do CSS.
-  if (!window.gsap || !window.ScrollTrigger) return;
-  const { gsap, ScrollTrigger } = window;
-  gsap.registerPlugin(ScrollTrigger);
+  const animate = ({ gsap, ScrollTrigger }) => {
+    gsap.registerPlugin(ScrollTrigger);
 
-  // Em tela muito baixa (celular deitado) também fica a versão parada.
-  // Se a condição mudar, o GSAP desfaz tudo sozinho.
-  const canPlay =
-    "(prefers-reduced-motion: no-preference) and (min-height: 540px)";
-  gsap.matchMedia().add(canPlay, () => {
-    scroller.classList.add("animate");
-    const cam = { t: 0 };
-    const draw = () => {
-      camera(gsap.parseEase("power2.inOut")(cam.t));
-      setStep(clamp(Math.floor(cam.t * caps.length), 0, caps.length - 1));
-    };
-    draw();
-    gsap.to(cam, {
-      t: 1,
-      ease: "none",
-      onUpdate: draw,
-      scrollTrigger: {
+    // Em tela muito baixa (celular deitado) também fica a versão parada.
+    // Se a condição mudar, o GSAP desfaz tudo sozinho.
+    const canPlay =
+      "(prefers-reduced-motion: no-preference) and (min-height: 540px)";
+    gsap.matchMedia().add(canPlay, () => {
+      scroller.classList.add("animate");
+      const cam = { t: 0 };
+      const draw = () => {
+        camera(gsap.parseEase("power2.inOut")(cam.t));
+        setStep(clamp(Math.floor(cam.t * caps.length), 0, caps.length - 1));
+      };
+      draw();
+      gsap.to(cam, {
+        t: 1,
+        ease: "none",
+        onUpdate: draw,
+        scrollTrigger: {
+          trigger: scroller,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.6,
+          onRefresh: draw,
+        },
+      });
+      ScrollTrigger.create({
         trigger: scroller,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 0.6,
-        onRefresh: draw,
-      },
+        start: "top bottom",
+        end: "bottom top",
+        toggleClass: "live",
+      });
+      return () => {
+        scroller.classList.remove("animate", "live");
+        ["--rx", "--rz", "--zoom"].forEach((v) => world.style.removeProperty(v));
+      };
     });
-    ScrollTrigger.create({
-      trigger: scroller,
-      start: "top bottom",
-      end: "bottom top",
-      toggleClass: "live",
-    });
-    return () => {
-      scroller.classList.remove("animate", "live");
-      ["--rx", "--rz", "--zoom"].forEach((v) => world.style.removeProperty(v));
-    };
-  });
+  };
+  if (window.gsap && window.ScrollTrigger) animate(window);
+
+  /* ---------- Link direto para uma seção (ex.: /#n1) ---------
+     A maquete e as fontes mudam a altura da página depois que o navegador
+     já pulou para a seção. Repete o pulo até tudo assentar, a menos que a
+     pessoa já tenha começado a rolar. */
+  const target =
+    location.hash && document.getElementById(location.hash.slice(1));
+  if (target) {
+    let moved = false;
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((type) =>
+      window.addEventListener(type, () => (moved = true), {
+        once: true,
+        passive: true,
+      }),
+    );
+    const jump = () => moved || target.scrollIntoView({ behavior: "instant" });
+    jump();
+    document.fonts.ready.then(jump);
+    window.addEventListener("load", () => requestAnimationFrame(jump));
+  }
 })();
