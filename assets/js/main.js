@@ -1,382 +1,220 @@
-// Reveal-on-scroll now lives in experience.js (initReveals), built on
-// IntersectionObserver instead of the ScrollReveal CDN.
+(() => {
+  "use strict";
 
-// Fast Rolling Number Animation Logic
-const startCounter = (counter) => {
-  if (counter.classList.contains("counted")) return; // Prevent double trigger
-  counter.classList.add("counted");
+  const root = document.documentElement;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  const target = +counter.getAttribute("data-target");
-  const duration = 1000; // 1 second (Faster)
-  const start = 0;
-  let startTime = null;
+  /* ---------- Idioma ----------------------------------------
+     O HTML é a versão em português. data-en guarda o texto em inglês e
+     data-en-<atributo> guarda atributos (aria-label, alt, content).
+     ?lang=en abre direto em inglês, para mandar o link a quem é de fora. */
+  const ATTRS = ["aria-label", "alt", "content"];
 
-  const easeOutQuad = (t) => t * (2 - t);
-
-  const animate = (currentTime) => {
-    if (!startTime) startTime = currentTime;
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    const easedProgress = easeOutQuad(progress);
-
-    const currentCount = Math.round(start + (target - start) * easedProgress);
-    counter.innerText = currentCount;
-
-    if (progress < 1) {
-      requestAnimationFrame(animate);
-    } else {
-      counter.innerText = target;
-    }
-  };
-
-  requestAnimationFrame(animate);
-};
-// experience.js fires counters when its agent commits the counter zone
-window.startCounter = startCounter;
-
-// Counters must always land on their real value, even if ScrollReveal never
-// fires afterReveal for them (CDN failure, element already in the viewport on
-// load, reduced motion). IntersectionObserver drives them independently.
-const initCounters = () => {
-  const counters = document.querySelectorAll(".count");
-  if (!counters.length) return;
-
-  if (!("IntersectionObserver" in window)) {
-    counters.forEach(startCounter);
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        // Wait out the ScrollReveal delay so the roll-up plays while the card
-        // fades in; startCounter is idempotent if afterReveal got there first.
-        setTimeout(() => startCounter(entry.target), 1200);
-      });
-    },
-    { threshold: 0.4 },
-  );
-  counters.forEach((counter) => observer.observe(counter));
-};
-
-// Language Switch Logic
-const initLanguage = () => {
-  const langToggle = document.getElementById("lang-toggle");
-  const body = document.body;
-
-  const setLanguage = (lang) => {
-    body.setAttribute("data-lang", lang);
-    document.querySelectorAll("[data-pt]").forEach((el) => {
-      const translation = el.getAttribute(`data-${lang}`);
-      if (translation) {
-        if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-          el.placeholder = translation;
-        } else {
-          el.innerText = translation;
-        }
-      }
+  const setLang = (lang) => {
+    const en = lang === "en";
+    $$("[data-en]").forEach((el) => {
+      if (el.dataset.pt === undefined)
+        el.dataset.pt = el.textContent.replace(/\s+/g, " ").trim();
+      el.textContent = en ? el.dataset.en : el.dataset.pt;
     });
-
-    localStorage.setItem("preferred-lang", lang);
-    document.dispatchEvent(new CustomEvent("langChange", { detail: lang }));
-
-    if (lang === "en") {
-      langToggle.classList.add("active");
-    } else {
-      langToggle.classList.remove("active");
-    }
+    ATTRS.forEach((attr) => {
+      $$(`[data-en-${attr}]`).forEach((el) => {
+        const keep = `data-pt-${attr}`;
+        if (!el.hasAttribute(keep)) el.setAttribute(keep, el.getAttribute(attr));
+        el.setAttribute(attr, el.getAttribute(en ? `data-en-${attr}` : keep));
+      });
+    });
+    root.lang = en ? "en" : "pt-BR";
   };
 
-  langToggle.addEventListener("click", () => {
-    const currentLang = body.getAttribute("data-lang");
-    const newLang = currentLang === "pt" ? "en" : "pt";
-    setLanguage(newLang);
+  const store = {
+    get: () => {
+      try {
+        return localStorage.getItem("preferred-lang");
+      } catch {
+        return null;
+      }
+    },
+    set: (v) => {
+      try {
+        localStorage.setItem("preferred-lang", v);
+      } catch {
+        /* navegação privada: só não lembra a escolha */
+      }
+    },
+  };
+
+  const asked = new URLSearchParams(location.search).get("lang");
+  if ((asked || store.get()) === "en") setLang("en");
+
+  $("#lang-toggle").addEventListener("click", () => {
+    const next = root.lang === "en" ? "pt" : "en";
+    setLang(next);
+    store.set(next);
   });
 
-  const savedLang = localStorage.getItem("preferred-lang") || "pt";
-  setLanguage(savedLang);
-};
+  /* ---------- Menu do celular ------------------------------- */
+  const menu = $("#menu");
+  $("#menu-open").addEventListener("click", () => menu.showModal());
+  menu.addEventListener("click", (e) => {
+    if (e.target === menu || e.target.closest("a, [data-close]")) menu.close();
+  });
 
-// Scroll Spy Logic
-const initScrollSpy = () => {
-  const sections = document.querySelectorAll("section[id]");
-  const navLinks = document.querySelectorAll(".nav-links a");
+  /* ---------- Seção atual no menu --------------------------- */
+  const links = $$(".nav-links a");
+  const spy = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        const link = links.find((a) => a.hash === `#${e.target.id}`);
+        if (!link) return;
+        if (e.isIntersecting) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }),
+    { rootMargin: "-45% 0px -50% 0px" },
+  );
+  $$("main > section[id]").forEach((s) => spy.observe(s));
 
-  const onScroll = () => {
-    const scrollPos = window.scrollY + 120; // Header offset
+  /* ---------- Copiar os comandos ---------------------------- */
+  const copy = $("#copy");
+  const copyStatus = $("#copy-status");
+  copy.addEventListener("click", async () => {
+    const text = $$("#commands [data-cmd]")
+      .map((el) => el.textContent)
+      .join("\n");
+    const en = root.lang === "en";
+    try {
+      await navigator.clipboard.writeText(text);
+      copyStatus.textContent = en ? "Copied" : "Copiado";
+    } catch {
+      copyStatus.textContent = en
+        ? "Select the text to copy it"
+        : "Selecione o texto para copiar";
+    }
+    setTimeout(() => (copyStatus.textContent = ""), 2500);
+  });
 
-    sections.forEach((section) => {
-      const top = section.offsetTop;
-      const height = section.offsetHeight;
-      const id = section.getAttribute("id");
+  /* ---------- Maquete: o backend se monta com a rolagem ----- */
+  const scroller = $("#model-scroll");
+  const world = $("#model-world");
+  const scene = world.parentElement;
+  const nodes = $$(".node", world);
+  const caps = $$("#model-steps li");
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
 
-      if (scrollPos >= top && scrollPos < top + height) {
-        navLinks.forEach((link) => {
-          link.classList.remove("active");
-          if (link.getAttribute("href") === `#${id}`) {
-            link.classList.add("active");
-          }
-        });
-      }
+  // Etapas que marcam a maquete inteira em vez de pôr um bloco
+  const TESTS = 6;
+  const DATA_PROTECTION = 7;
+  // de, para, etapa em que o fio aparece
+  const EDGES = [
+    [0, 1, 1],
+    [1, 2, 2],
+    [2, 3, 3],
+    [4, 3, 4],
+    [2, 5, 5],
+    [5, 4, 5],
+    [1, 6, 8],
+    [2, 6, 8],
+  ];
+  const home = nodes.map((n) => ({
+    x: +n.dataset.x,
+    y: +n.dataset.y,
+    h: +n.dataset.h,
+  }));
+  const wires = EDGES.map(([a, b, stage], i) => {
+    const el = document.createElement("div");
+    el.className = "wire";
+    const message = document.createElement("i");
+    message.style.animationDelay = `${(i * 0.27).toFixed(2)}s`;
+    el.append(message);
+    world.append(el);
+    return { el, a: home[a], b: home[b], stage };
+  });
+
+  // Em telas estreitas a planta encolhe para o centro; os rótulos não.
+  const layout = () => {
+    const k = clamp(window.innerWidth / 1150, 0.44, 1);
+    world.style.setProperty("--k", k);
+    nodes.forEach((n, i) => {
+      n.style.setProperty("--x", `${home[i].x * k}px`);
+      n.style.setProperty("--y", `${home[i].y * k}px`);
+      n.style.setProperty("--h", `${home[i].h * clamp(k + 0.25, 0.7, 1)}px`);
+    });
+    wires.forEach(({ el, a, b }) => {
+      const dx = (b.x - a.x) * k;
+      const dy = (b.y - a.y) * k;
+      el.style.setProperty("--x", `${a.x * k}px`);
+      el.style.setProperty("--y", `${a.y * k}px`);
+      el.style.setProperty("--a", `${Math.atan2(dy, dx)}rad`);
+      el.style.setProperty("--len", `${Math.hypot(dx, dy)}px`);
     });
   };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll(); // Run once on init
-};
-
-// Mouse Spotlight Tracking
-const initSpotlight = () => {
-  if (window.matchMedia("(hover: none)").matches) return;
-  const spotlight = document.querySelector(".spotlight");
-  window.addEventListener(
-    "mousemove",
-    (e) => {
-      spotlight.style.transform = `translate(${e.clientX - 300}px, ${e.clientY - 300}px)`;
-    },
-    { passive: true },
-  );
-};
-
-// Scroll Progress Bar
-const initScrollProgress = () => {
-  const bar = document.getElementById("scroll-progress");
-  if (!bar) return;
-  window.addEventListener("scroll", () => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.width = docHeight > 0 ? (scrollTop / docHeight) * 100 + "%" : "0%";
-  }, { passive: true });
-};
-
-// Back to Top
-const initBackToTop = () => {
-  const btn = document.getElementById("back-to-top");
-  if (!btn) return;
-  window.addEventListener("scroll", () => {
-    btn.classList.toggle("visible", window.scrollY > 400);
-  }, { passive: true });
-  btn.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-};
-
-// ============================================================
-// APPLE-GRADE MOTION LAYER
-// ============================================================
-const prefersReducedMotion = window.matchMedia(
-  "(prefers-reduced-motion: reduce)",
-).matches;
-const isTouchDevice = window.matchMedia("(hover: none)").matches;
-
-// Hero title — split into words for staggered blur-up reveal
-const initHeroTitle = () => {
-  const title = document.getElementById("hero-title");
-  if (!title || prefersReducedMotion) return;
-
-  let wordIndex = 0;
-  const wrapWords = (node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const words = node.textContent.split(/(\s+)/);
-      const frag = document.createDocumentFragment();
-      words.forEach((part) => {
-        if (part.trim() === "") {
-          frag.appendChild(document.createTextNode(part));
-        } else {
-          const span = document.createElement("span");
-          span.className = "word";
-          span.style.setProperty("--i", wordIndex++);
-          span.textContent = part;
-          frag.appendChild(span);
-        }
-      });
-      node.parentNode.replaceChild(frag, node);
-    } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== "BR") {
-      [...node.childNodes].forEach(wrapWords);
-    }
+  // t vai de 0 (início da seção) a 1 (fim)
+  const camera = (t) => {
+    // Cabe na área livre: no computador a cena fica ao lado do texto, no
+    // celular fica entre o título e a legenda (330 de altura ocupada).
+    const wide = window.innerWidth >= 1000;
+    const freeH = window.innerHeight - (wide ? 110 : 330);
+    const fit = wide
+      ? clamp(Math.min(freeH / 690, scene.clientWidth / 1000), 0.5, 1.1)
+      : (window.innerWidth < 760 ? 0.95 : 1) * clamp(freeH / 560, 0.4, 1);
+    world.style.setProperty("--rx", `${lerp(66, 54, t)}deg`);
+    world.style.setProperty("--rz", `${lerp(-48, -20, t)}deg`);
+    world.style.setProperty("--zoom", lerp(0.84, 0.98, t) * fit);
   };
-  [...title.childNodes].forEach(wrapWords);
-};
 
-// Header — frosted glass + shrink on scroll
-const initHeaderScroll = () => {
-  const header = document.getElementById("header");
-  if (!header) return;
-  const onScroll = () => {
-    header.classList.toggle("scrolled", window.scrollY > 24);
+  const setStep = (step) => {
+    nodes.forEach((n) => n.classList.toggle("on", step >= +n.dataset.stage));
+    wires.forEach((w) => w.el.classList.toggle("on", step >= w.stage));
+    caps.forEach((c, i) => c.classList.toggle("on", i === step));
+    world.classList.toggle("tested", step >= TESTS);
+    world.classList.toggle("fenced", step >= DATA_PROTECTION);
   };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-};
 
-// Hero — subtle parallax fade-out on scroll (Apple product-page style)
-const initHeroParallax = () => {
-  if (prefersReducedMotion) return;
-  const heroInner = document.querySelector(".hero-inner");
-  const scrollCue = document.querySelector(".scroll-cue");
-  if (!heroInner) return;
+  layout();
+  window.addEventListener("resize", layout, { passive: true });
 
-  let ticking = false;
-  const update = () => {
-    const y = window.scrollY;
-    const vh = window.innerHeight;
-    if (y <= vh) {
-      const progress = y / vh;
-      heroInner.style.transform = `translateY(${(progress * 70).toFixed(1)}px) scale(${(1 - progress * 0.04).toFixed(4)})`;
-      heroInner.style.opacity = Math.max(0, 1 - progress * 1.25).toFixed(3);
-    }
-    if (scrollCue) scrollCue.classList.toggle("hidden", y > 60);
-    ticking = false;
-  };
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    },
-    { passive: true },
-  );
-};
+  // GSAP vem de CDN com versão fixa e hash. Se não carregar, fica a maquete
+  // pronta com as etapas em lista, que é o padrão do CSS.
+  if (!window.gsap || !window.ScrollTrigger) return;
+  const { gsap, ScrollTrigger } = window;
+  gsap.registerPlugin(ScrollTrigger);
 
-// Glass cards — glow that follows the cursor
-const initCardGlow = () => {
-  if (isTouchDevice || prefersReducedMotion) return;
-  document.querySelectorAll(".glass").forEach((card) => {
-    card.addEventListener(
-      "mousemove",
-      (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+  // Em tela muito baixa (celular deitado) também fica a versão parada.
+  // Se a condição mudar, o GSAP desfaz tudo sozinho.
+  const canPlay =
+    "(prefers-reduced-motion: no-preference) and (min-height: 540px)";
+  gsap.matchMedia().add(canPlay, () => {
+    scroller.classList.add("animate");
+    const cam = { t: 0 };
+    const draw = () => {
+      camera(gsap.parseEase("power2.inOut")(cam.t));
+      setStep(clamp(Math.floor(cam.t * caps.length), 0, caps.length - 1));
+    };
+    draw();
+    gsap.to(cam, {
+      t: 1,
+      ease: "none",
+      onUpdate: draw,
+      scrollTrigger: {
+        trigger: scroller,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.6,
+        onRefresh: draw,
       },
-      { passive: true },
-    );
-  });
-};
-
-// Timeline — line draws itself as you scroll, dots light up
-const initTimelineProgress = () => {
-  const track = document.querySelector(".timeline-track");
-  if (!track) return;
-
-  let ticking = false;
-  const update = () => {
-    const rect = track.getBoundingClientRect();
-    const trigger = window.innerHeight * 0.7;
-    const progress = Math.min(
-      100,
-      Math.max(0, ((trigger - rect.top) / rect.height) * 100),
-    );
-    track.style.setProperty("--tl-progress", `${progress.toFixed(1)}%`);
-    ticking = false;
-  };
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    },
-    { passive: true },
-  );
-  update();
-
-  // Light up dots as items enter the viewport
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("lit");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.3, rootMargin: "0px 0px -15% 0px" },
-  );
-  document
-    .querySelectorAll(".timeline-item")
-    .forEach((item) => observer.observe(item));
-};
-
-// Mobile Hamburger Menu
-const initMobileMenu = () => {
-  const burger = document.getElementById("nav-burger");
-  const drawer = document.getElementById("nav-drawer");
-  const closeBtn = document.getElementById("nav-drawer-close");
-
-  if (!burger || !drawer) return;
-
-  const openMenu = () => {
-    drawer.classList.add("open");
-    burger.classList.add("open");
-    burger.setAttribute("aria-expanded", "true");
-    document.body.style.overflow = "hidden";
-  };
-
-  const closeMenu = () => {
-    drawer.classList.remove("open");
-    burger.classList.remove("open");
-    burger.setAttribute("aria-expanded", "false");
-    document.body.style.overflow = "";
-  };
-
-  burger.addEventListener("click", () => {
-    drawer.classList.contains("open") ? closeMenu() : openMenu();
-  });
-
-  if (closeBtn) closeBtn.addEventListener("click", closeMenu);
-
-  // Close when a link is clicked
-  drawer.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMenu);
-  });
-
-  // Close on Escape key
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeMenu();
-  });
-
-  // Keep drawer links in sync with language switcher
-  document.addEventListener("langChange", (e) => {
-    const lang = e.detail;
-    drawer.querySelectorAll("[data-pt]").forEach((el) => {
-      const t = el.getAttribute(`data-${lang}`);
-      if (t) el.innerText = t;
     });
-  });
-};
-
-// Initialization
-document.addEventListener("DOMContentLoaded", () => {
-  initHeroTitle();
-  initHeaderScroll();
-  initHeroParallax();
-  initCardGlow();
-  initTimelineProgress();
-  initSpotlight();
-  initCounters();
-  initLanguage();
-  initScrollSpy();
-  initMobileMenu();
-  initScrollProgress();
-  initBackToTop();
-
-  // Smooth scroll offset
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute("href"));
-      if (target) {
-        window.scrollTo({
-          top: target.offsetTop - 80,
-          behavior: "smooth",
-        });
-      }
+    ScrollTrigger.create({
+      trigger: scroller,
+      start: "top bottom",
+      end: "bottom top",
+      toggleClass: "live",
     });
+    return () => {
+      scroller.classList.remove("animate", "live");
+      ["--rx", "--rz", "--zoom"].forEach((v) => world.style.removeProperty(v));
+    };
   });
-});
+})();
