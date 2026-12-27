@@ -148,9 +148,11 @@
                             <p data-en="It gathers the tax notices already registered as active debt, groups them into batches and sends them to the notary offices, which do the collection.">
                                 Reúne os autos já inscritos em dívida ativa, gera os lotes e envia para os cartórios, que
                                 fazem a cobrança.</p>
-                            <p data-en="I defined the architecture, set the project up in GitLab and put its delivery pipelines in place.">
-                                Defini a arquitetura, subi o projeto no GitLab e coloquei as pipelines de entrega para
-                                funcionar.</p>
+                            <p data-en="I rebuilt a routine that processes more than 100,000 tax notices a day: it used to take 7 hours and now takes 2h40.">
+                                Refiz uma rotina que processa mais de 100 mil autos por dia: ela levava 7 horas e passou a
+                                levar 2h40.</p>
+                            <p data-en="I defined the architecture, I approve the merges and I run the GitLab pipelines all the way to production.">
+                                Defini a arquitetura, aprovo os merges e cuido das pipelines no GitLab até a produção.</p>
                         </li>
                         <li>
                             <h3 data-en="DIVAT, active debt">DIVAT, dívida ativa</h3>
@@ -175,10 +177,15 @@
                                 carrego só o que vou usar.</dd>
                         </div>
                         <div>
+                            <dt data-en="Modernization">Modernização</dt>
+                            <dd data-en="I take data from an older database to Oracle, with scheduled Java Batch jobs running on JBoss and WebLogic.">
+                                Levo dados de um banco mais antigo para o Oracle, com rotinas agendadas em Java Batch, em
+                                JBoss e WebLogic.</dd>
+                        </div>
+                        <div>
                             <dt data-en="Integrations">Integrações</dt>
-                            <dd data-en="I publish secure REST APIs for other government systems and help modernize the legacy ones.">
-                                Publico APIs REST seguras para outros sistemas do governo e ajudo a modernizar o
-                                legado.</dd>
+                            <dd data-en="I publish secure REST APIs for other government systems.">Publico APIs REST
+                                seguras para outros sistemas do governo.</dd>
                         </div>
                         <div>
                             <dt data-en="AI in the code">IA no código</dt>
@@ -209,7 +216,7 @@
                             </div>
                             <div class="node" data-stage="2" data-x="120" data-y="-60" data-h="146">
                                 <div class="block tall"><i></i><i></i><i></i></div><span class="pin"></span>
-                                <p class="tag"><b data-en="Business rules">Regras de negócio</b><span>Java, Spring Boot</span></p>
+                                <p class="tag"><b data-en="Business rules">Regras de negócio</b><span>Java, Spring</span></p>
                             </div>
                             <div class="node" data-stage="3" data-x="330" data-y="-150" data-h="136">
                                 <div class="block tall"><i></i><i></i><i></i></div><span class="pin"></span>
@@ -217,7 +224,7 @@
                             </div>
                             <div class="node" data-stage="4" data-x="110" data-y="200" data-h="96">
                                 <div class="block"><i></i><i></i><i></i></div><span class="pin"></span>
-                                <p class="tag"><b data-en="Batch routines">Rotinas em lote</b><span>Spring Batch</span></p>
+                                <p class="tag"><b data-en="Batch routines">Rotinas em lote</b><span>Java Batch</span></p>
                             </div>
                             <div class="node" data-stage="5" data-x="330" data-y="60" data-h="112">
                                 <div class="block low"><i></i><i></i><i></i></div><span class="pin"></span>
@@ -249,7 +256,7 @@
                         </li>
                         <li>
                             <b data-en="5. Batch routines">5. Rotinas em lote</b>
-                            <span data-en="High volume goes to Spring Batch, read and saved in chunks, apart from what has to answer right away.">Grande volume vai para o Spring Batch, lido e gravado em blocos, separado do que precisa responder na hora.</span>
+                            <span data-en="High volume goes to scheduled Java Batch jobs, read and saved in chunks, apart from what has to answer right away.">Grande volume vai para rotinas agendadas em Java Batch, lido e gravado em blocos, separado do que precisa responder na hora.</span>
                         </li>
                         <li>
                             <b data-en="6. Events">6. Eventos</b>
@@ -309,18 +316,24 @@ for (Pedido p : pedidos) {
                     </figure>
                     <figure class="commands">
                         <figcaption><span data-en="Same idea when saving">A mesma ideia na gravação</span><b
-                                data-en="Writer, by batch">Writer, por bloco</b></figcaption>
-                        <pre tabindex="0" role="region" aria-label="Código do writer que grava em bloco" data-en-aria-label="Writer code that saves in batches"><code>@Bean
-JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
+                                data-en="Java Batch, by chunk">Java Batch, por bloco</b></figcaption>
+                        <pre tabindex="0" role="region" aria-label="Código do writer que grava em bloco" data-en-aria-label="Writer code that saves in batches"><code>public class PedidoWriter extends AbstractItemWriter {
+
     <span class="c" data-en="// the whole chunk goes together, not one by one">// o bloco vai junto, e não de um em um</span>
-    return new JdbcBatchItemWriterBuilder&lt;Pedido&gt;()
-        .dataSource(ds)
-        .sql("""
-            insert into pedido (id, total)
-            values (:id, :total)
-            """)
-        .beanMapped()
-        .build();
+    @Override
+    public void writeItems(List&lt;Object&gt; bloco) throws Exception {
+        String sql = "insert into pedido (id, total) values (?, ?)";
+        try (var con = ds.getConnection();
+             var ps = con.prepareStatement(sql)) {
+            for (Object item : bloco) {
+                Pedido p = (Pedido) item;
+                ps.setLong(1, p.getId());
+                ps.setBigDecimal(2, p.getTotal());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+    }
 }</code></pre>
                     </figure>
                     <dl class="rows">
@@ -359,9 +372,10 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                     </div>
                     <div>
                         <h3 data-en="I volunteer and I grow">Me ofereço e cresço junto</h3>
-                        <p data-en="It took me five years to go from intern to technical owner. On the way I built the CEPROCAMP website, the asset control system and the time clock system at FUMEC.">
-                            De estagiário a responsável técnico foram cinco anos. No caminho, fiz o portal do CEPROCAMP,
-                            o controle de patrimônio e o ponto eletrônico da FUMEC.</p>
+                        <p data-en="It took me five years to go from intern to technical owner. On the way, on my own and before generative AI, I built the CEPROCAMP website, the asset control system and the time clock system at FUMEC.">
+                            De estagiário a responsável técnico foram cinco anos. No caminho, desenvolvi sozinho, antes da
+                            IA generativa, o portal do CEPROCAMP, o controle de patrimônio e o ponto eletrônico da
+                            FUMEC.</p>
                     </div>
                     <div>
                         <h3 data-en="I understand the client's problem">Entendo a dor do cliente</h3>
@@ -598,9 +612,9 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                         <div>
                             <h3 data-en="Systems Analyst">Analista de Sistemas</h3>
                             <p class="where">Fundação FUMEC, Campinas</p>
-                            <p data-en="Promoted from support. I led the development of the time clock system, monitored asset logistics and improved Node.js systems, network and security.">
-                                Promovido a partir do suporte. Liderei o desenvolvimento do ponto eletrônico, acompanhei
-                                a logística de patrimônio e melhorei sistemas em Node.js, rede e segurança.</p>
+                            <p data-en="Promoted from support. I kept improving the time clock and asset control systems I had built, and worked on Node.js systems, network and security.">
+                                Promovido a partir do suporte. Continuei evoluindo o ponto eletrônico e o controle de
+                                patrimônio que eu tinha criado, e cuidei de sistemas em Node.js, rede e segurança.</p>
                         </div>
                     </li>
                     <li>
@@ -608,9 +622,9 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                         <div>
                             <h3 data-en="IT Support Technician">Técnico de Suporte em TI</h3>
                             <p class="where">CEPROCAMP / FUMEC, Campinas</p>
-                            <p data-en="I built the asset control system, automated service requests and supported students and civil servants.">
-                                Desenvolvi o sistema de controle de patrimônio, automatizei fluxos de atendimento e dei
-                                suporte a alunos e servidores públicos.</p>
+                            <p data-en="I built the asset control and time clock systems on my own, and supported students and civil servants.">
+                                Desenvolvi sozinho o controle de patrimônio e o ponto eletrônico, e dei suporte a alunos e
+                                servidores públicos.</p>
                         </div>
                     </li>
                     <li>
@@ -645,8 +659,9 @@ JdbcBatchItemWriter&lt;Pedido&gt; writer(DataSource ds) {
                 <dl class="rows">
                     <div>
                         <dt>Backend</dt>
-                        <dd data-en="Java, Spring Boot, Spring Data, Spring Batch, Spring Cloud, Hibernate, microservices">
-                            Java, Spring Boot, Spring Data, Spring Batch, Spring Cloud, Hibernate, microsserviços</dd>
+                        <dd data-en="At work: Java, Spring, Java Batch, Hibernate, JBoss and WebLogic. In studies and projects: Spring Boot, Spring Batch, Spring Cloud and microservices">
+                            No trabalho: Java, Spring, Java Batch, Hibernate, JBoss e WebLogic. Em estudos e projetos:
+                            Spring Boot, Spring Batch, Spring Cloud e microsserviços</dd>
                     </div>
                     <div>
                         <dt data-en="Data and messaging">Dados e mensageria</dt>
